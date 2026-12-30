@@ -11,6 +11,7 @@ SHOWS = {
     "didyouknow": "הידעת?",
     "close": "סיכום היום",
     "question": "שאלה של היום",
+    "concept": "מושג ב-30 שניות",
 }
 
 

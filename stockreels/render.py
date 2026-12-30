@@ -787,6 +787,21 @@ def draw_visual(img, dr, kind, top):
         rtl_text(dr, (xs[2], y - 110), "ריבית", 32, ACCENT, anchor="ma")
         rtl_text(dr, (xs[4], y - 310), "ריבית + קרן", 32, GREEN, anchor="ma")
         rtl_text(dr, (W // 2, y + 80), "שנים", 30, MUTED, anchor="ma")
+    elif kind == "compound":
+        # 7% a year, left untouched: about x2 every ~10 years (1, 1.97, 3.87, 7.6)
+        base_y, xs = top + 400, [200 + i * 230 for i in range(4)]
+        for i, (x, v) in enumerate(zip(xs, (1.0, 1.97, 3.87, 7.61))):
+            h = int(v * 42)
+            dr.rounded_rectangle([x - 70, base_y - h, x + 70, base_y], 14, fill=GREEN if i == 3 else ACCENT)
+            dr.text((x, base_y - h - 70), f"x{round(v)}", font=font(54), fill=GREEN if i == 3 else WHITE, anchor="ma")
+            rtl_text(dr, (x, base_y + 20), f"שנה {i * 10}", 32, MUTED, anchor="ma")
+    elif kind == "baskets":
+        for i in range(5):
+            x = 120 + i * 185
+            dr.rounded_rectangle([x, top + 120, x + 150, top + 270], 24, fill=(22, 18, 10), outline=ACCENT, width=3)
+            color = RED if i == 2 else GREEN
+            dr.ellipse([x + 45, top + 160, x + 105, top + 230], fill=color)
+        rtl_text(dr, (cx, top + 330), "סל אחד נפל, ארבעה בסדר", 44, WHITE, anchor="ma")
     elif kind == "pe":
         dr.rounded_rectangle([140, top + 60, 470, top + 260], 26, fill=ACCENT)
         dr.text((305, top + 160), "$100", font=font(72), fill=INK, anchor="mm")
@@ -826,7 +841,7 @@ def slide_question(d, sl):
     for ln in wrap(sl["title"], size, W - 140)[:3]:
         rtl_text(dr, (W // 2, y), ln, size, WHITE, anchor="ma")
         y += size + 22
-    rtl_text(dr, (W // 2, y + 36), "התשובה בפחות מדקה", 46, MUTED, anchor="ma")
+    rtl_text(dr, (W // 2, y + 36), sl.get("sub") or "התשובה בפחות מדקה", 46, MUTED, anchor="ma")
     return img
 
 

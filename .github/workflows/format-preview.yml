@@ -1,0 +1,46 @@
+name: Format preview
+
+# Renders sample Reels of a new series with the real voice and AI picture, and attaches them to a
+# release, without posting anything. Runs on pushes to claude/* branches that touch the series, or by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      show:
+        default: concept
+      episodes:
+        default: "1 3"
+  push:
+    branches: ["claude/**"]
+    paths: ["stockreels/concept.py", ".github/workflows/format-preview.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          for i in 1 2; do timeout 240 sh -c 'sudo apt-get update && sudo apt-get install -y ffmpeg' && break; done
+          pip install -q -r requirements.txt numpy
+      - name: Render and attach
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHOW: ${{ inputs.show || 'concept' }}
+          EPS: ${{ inputs.episodes || '1 3' }}
+        run: |
+          for n in $EPS; do EP=$n python run.py --show "$SHOW" --sample; done
+          python - <<'PY'
+          import datetime as dt, os, pathlib
+          from stockreels import instagram
+          rid = instagram._create_release(f"preview-{os.environ['SHOW']}-{dt.datetime.now():%Y%m%d-%H%M}")
+          for d in sorted(pathlib.Path("output").glob("*")):
+              for f, mime in (("reel.mp4", "video/mp4"), ("cover.png", "image/png"), ("caption.txt", "text/plain")):
+                  if (d / f).exists():
+                      print("[preview]", instagram._upload_asset(rid, str(d / f), f"{d.name}_{f}", mime))
+          PY

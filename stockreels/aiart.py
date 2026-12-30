@@ -107,6 +107,9 @@ SHOW = {
     "question": ["a brass magnifying glass over financial newspapers on a dark desk",
                  "a silhouette of a person by a tall window overlooking a city at night",
                  "a single desk lamp lighting an open notebook in a dark study"],
+    "concept": ["a single golden light bulb glowing on a dark wooden desk",
+                "a snowball rolling down a dark snowy slope at night, cinematic",
+                "a wicker basket of fruit under a dramatic spotlight on black background"],
     "hot": ["a bronze charging bull statue on a New York street at night"],
 }
 

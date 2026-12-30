@@ -50,7 +50,7 @@ def polish_caption(caption, max_tags=5):
 # cover goes up as a Story so Chen can keep it in a highlight (2026-10-23); the evening recap gave up its
 # Story for it and lives in the feed, like the lesson and הידעת?.
 STORY_KINDS = {"hot": ["cover"], "premarket": ["tiles", "setup"], "open": ["tiles"],
-               "close": [], "lesson": [], "didyouknow": [], "question": ["cover"]}
+               "close": [], "lesson": [], "didyouknow": [], "question": ["cover"], "concept": []}
 
 
 def pick_story_slides(show, sc, out_dir):
@@ -91,6 +91,8 @@ def cover_spec(show, stock, sc, m=None):
         if es and es.get("pct") is not None:
             return {"big": _pct(es["pct"]), "color": render.GREEN if es["pct"] >= 0 else render.RED,
                     "badge": "חוזה S&P 500", "line": title}
+    if show == "concept":
+        return {"big": sc.get("big") or "?", "color": render.ACCENT, "badge": "מושג ב-30 שניות", "line": title}
     if show == "question":
         return {"big": sc.get("big") or "?", "color": render.ACCENT, "badge": "שאלה של היום", "line": title}
     if first.get("big"):  # the close and הידעת? open on a fact slide with its number
@@ -126,7 +128,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--show", choices=["hot", "premarket", "open", "lesson", "didyouknow", "question", "close", "shabbat",
-                                       "week"], default="hot")
+                                       "week", "concept"], default="hot")
     ap.add_argument("--ticker")
     ap.add_argument("--sample", action="store_true")
     ap.add_argument("--story-only", action="store_true", help="post only the Story slides, no Reel")
@@ -231,7 +233,7 @@ def main():
         return
 
     today = dt.date.today().isoformat()
-    ep = series.next_episode(args.show) if args.show in series.SHOWS else None
+    ep = int(os.environ['EP']) if os.environ.get('EP') else series.next_episode(args.show) if args.show in series.SHOWS else None
     if args.show == "hot":
         if args.sample:
             stock = json.loads((ROOT / "sample_data.json").read_text())
@@ -291,6 +293,11 @@ def main():
             sc = questions.script(ep)
             name = f"Q{ep}"
             stock = {"ticker": "Q&A", "market": market}
+        elif args.show == "concept":
+            from stockreels import concept
+            sc = concept.script(ep)
+            name = f"CONCEPT{ep}"
+            stock = {"ticker": "30s", "market": market}
         else:
             sc = shows.lesson_script(episode=ep)
             name = f"LESSON{sc['number']}"
@@ -316,7 +323,8 @@ def main():
         first = sc["slides"][0]
         sub = {"hot": f"המניה החמה · פרק {ep}", "premarket": f"לפני הפעמון · פרק {ep}",
                "lesson": f"שיעור {sc.get('number')} · שוק ההון בדקה", "didyouknow": f"הידעת? · פרק {ep}",
-               "close": f"סיכום היום · פרק {ep}", "question": f"#{ep} · שאלה של היום"}[args.show]
+               "close": f"סיכום היום · פרק {ep}", "question": f"#{ep} · שאלה של היום",
+               "concept": f"#{ep} · מושג ב-30 שניות"}[args.show]
         spec = cover_spec(args.show, stock, sc, m if args.show in ("premarket", "close") else None)
         look = {**stock, "bg": render.backdrop_image(sc.get("bg"))}
         render.cover(look, first["title"], sub, **spec).save(out_dir / "cover.png")
