@@ -789,9 +789,9 @@ def draw_visual(img, dr, kind, top):
         rtl_text(dr, (W // 2, y + 80), "שנים", 30, MUTED, anchor="ma")
     elif kind == "compound":
         # 7% a year, left untouched: about x2 every ~10 years (1, 1.97, 3.87, 7.6)
-        base_y, xs = top + 400, [200 + i * 230 for i in range(4)]
+        base_y, xs = top + 290, [200 + i * 230 for i in range(4)]
         for i, (x, v) in enumerate(zip(xs, (1.0, 1.97, 3.87, 7.61))):
-            h = int(v * 42)
+            h = int(v * 30)
             dr.rounded_rectangle([x - 70, base_y - h, x + 70, base_y], 14, fill=GREEN if i == 3 else ACCENT)
             dr.text((x, base_y - h - 70), f"x{round(v)}", font=font(54), fill=GREEN if i == 3 else WHITE, anchor="ma")
             rtl_text(dr, (x, base_y + 20), f"שנה {i * 10}", 32, MUTED, anchor="ma")
